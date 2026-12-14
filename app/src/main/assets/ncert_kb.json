@@ -1,0 +1,136 @@
+{
+  "curriculum": "NCERT_INDIA_6_TO_12",
+  "vocabulary": {
+    "mathematics": [
+      "Quadratic Equation",
+      "Factorise",
+      "Factorization",
+      "Discriminant",
+      "Polynomial",
+      "Linear Equation",
+      "Hypotenuse",
+      "Pythagoras Theorem",
+      "Trigonometry",
+      "Derivative",
+      "Integration",
+      "Coefficient",
+      "Constant",
+      "Denominator",
+      "Numerator",
+      "द्विघात समीकरण",
+      "गुणनखंड",
+      "समीकरण"
+    ],
+    "science": [
+      "Photosynthesis",
+      "Chlorophyll",
+      "Chloroplast",
+      "Stomata",
+      "Carbohydrate",
+      "Glucose",
+      "Oxygen",
+      "Carbon Dioxide",
+      "Organelles",
+      "Mitochondria",
+      "प्रकाश संश्लेषण",
+      "क्लोरोफिल",
+      "क्लोरोप्लास्ट",
+      "कोशिकांग",
+      "अवशोषित",
+      "रंध्रों",
+      "ऑक्सीजन",
+      "ग्लूकोज",
+      "कार्बन डाइऑक्साइड",
+      "संतुलन"
+    ],
+    "physics": [
+      "Acceleration",
+      "Velocity",
+      "Momentum",
+      "Force",
+      "Inertia",
+      "Newton's Second Law",
+      "Proportional",
+      "Displacement",
+      "Friction",
+      "Gravitational",
+      "Kinetic Energy",
+      "Potential Energy",
+      "त्वरण",
+      "वेग",
+      "संवेग",
+      "बल",
+      "जड़त्व"
+    ],
+    "hinglish_connectors": [
+      "Factorise karo",
+      "Check karo",
+      "Step",
+      "Mistake",
+      "Formula",
+      "Answer",
+      "Proof",
+      "Given",
+      "Find"
+    ]
+  },
+  "formula_rules": [
+    {
+      "id": "newton_second_law_velocity_trap",
+      "subject": "Physics",
+      "wrong_pattern": "mass\\s*[x*×]\\s*velocity",
+      "correct_form": "Force = mass × acceleration (F = m × a)",
+      "category": "conceptual_error",
+      "feedback": {
+        "Hinglish": "Yahan 'mass × velocity' Momentum (p) ka formula hai, Force ka nahi! Newton's Second Law ke hisaab se Force = mass × acceleration (F = m × a) hota hai.",
+        "Hindi": "यहाँ 'द्रव्यमान × वेग' संवेग (Momentum) का सूत्र है, बल का नहीं। न्यूटन के दूसरे नियम के अनुसार बल = द्रव्यमान × त्वरण (F = m × a) होता है।",
+        "Marathi": "इथे 'mass × velocity' हे संवेगाचे (Momentum) सूत्र आहे, बलाचे नाही! न्यूटनच्या दुसऱ्या नियमानुसार Force = mass × acceleration (F = m × a) असते.",
+        "Tamil": "இங்கே 'mass × velocity' என்பது உந்தம் (Momentum) சூத்திரம், விசை அல்ல! நியூட்டனின் இரண்டாம் விதிப்படி Force = mass × acceleration (F = m × a).",
+        "English": "Careful: mass × velocity is Momentum (p), not Force. By Newton's Second Law, Force = mass × acceleration (F = m × a)."
+      }
+    },
+    {
+      "id": "photosynthesis_unbalanced_o2",
+      "subject": "Science",
+      "wrong_pattern": "6\\s*CO2\\s*\\+\\s*6\\s*H2O.*C6H12O6\\s*\\+\\s*O2(?!\\s*6)(?!.*6\\s*O2)",
+      "correct_form": "6CO2 + 6H2O -> C6H12O6 + 6O2",
+      "category": "conceptual_error",
+      "feedback": {
+        "Hinglish": "Equation almost sahi hai, bas right side mein O2 ke aage '6' lagana bhool gaye ho! Balanced photosynthesis equation hai: 6CO2 + 6H2O -> C6H12O6 + 6O2.",
+        "Hindi": "समीकरण लगभग सही है, बस दाईं ओर O2 के पहले '6' लिखना छूट गया है! संतुलित प्रकाश संश्लेषण समीकरण है: 6CO2 + 6H2O -> C6H12O6 + 6O2।",
+        "Marathi": "समीकरण जवळजवळ बरोबर आहे, फक्त उजव्या बाजूला O2 च्या पुढे '6' लिहायचे राहिले आहे! संतुलित समीकरण: 6CO2 + 6H2O -> C6H12O6 + 6O2.",
+        "Tamil": "சமன்பாடு கிட்டத்தட்ட சரி, ஆனால் வலது பக்கம் O2-க்கு முன் '6' எழுத மறந்துவிட்டீர்கள்! சமநிலை சமன்பாடு: 6CO2 + 6H2O -> C6H12O6 + 6O2.",
+        "English": "Your photosynthesis equation is unbalanced: oxygen needs a coefficient of 6 on the right side (6CO2 + 6H2O -> C6H12O6 + 6O2)."
+      }
+    },
+    {
+      "id": "quadratic_sign_flip_2x_plus_1",
+      "subject": "Mathematics",
+      "wrong_pattern": "2x\\s*\\(\\s*x\\s*-\\s*2\\s*\\)\\s*\\+\\s*1\\s*\\(\\s*x\\s*-\\s*2\\s*\\)",
+      "correct_form": "2x(x - 2) - 1(x - 2) = 0",
+      "category": "math_error",
+      "feedback": {
+        "Hinglish": "Step 3 mein chhota sa sign slip hai! '-x + 2' se common nikalte waqt '+1(x - 2)' nahi, '-1(x - 2)' aayega taaki minus × minus = +2 mile.",
+        "Hindi": "चरण 3 में चिह्न की गलती है! '-x + 2' से कॉमन लेते समय '+1(x - 2)' नहीं, बल्कि '-1(x - 2)' आएगा ताकि (-1) × (-2) = +2 बने।",
+        "Marathi": "पायरी 3 मध्ये चिन्हाची चूक झाली आहे! '-x + 2' मधून कॉमन काढताना '+1(x - 2)' ऐवजी '-1(x - 2)' यायला हवे.",
+        "Tamil": "படி 3-ல் குறி பிழை உள்ளது! '-x + 2' இலிருந்து பொதுவாக எடுக்கும்போது '+1(x - 2)' அல்ல, '-1(x - 2)' வர வேண்டும்.",
+        "English": "Watch the sign in Step 3: factoring -1 out of (-x + 2) gives -1(x - 2), not +1(x - 2), because (-1)(-2) = +2."
+      }
+    }
+  ],
+  "common_misspellings": {
+    "accleration": "Acceleration",
+    "accelaration": "Acceleration",
+    "photosynthsis": "Photosynthesis",
+    "clorophyll": "Chlorophyll",
+    "chloroplast": "Chloroplast",
+    "oxygdens": "Chloroplasts",
+    "factoriz": "Factorise",
+    "qudratic": "Quadratic",
+    "velosity": "Velocity",
+    "momntum": "Momentum",
+    "प्रकाश सश्लेषण": "प्रकाश संश्लेषण",
+    "अशोंषित": "अवशोषित",
+    "तोन्वी": "होती"
+  }
+}

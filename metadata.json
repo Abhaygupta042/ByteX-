@@ -1,0 +1,6 @@
+{
+  "name": "LipiGuru",
+  "description": "Mobile-first AI study assistant for Indian handwritten notebooks with image cleanup, bounding-box error grounding, 2-second micro-crop verification, vernacular audio feedback, and a self-improving data flywheel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

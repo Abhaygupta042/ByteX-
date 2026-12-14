@@ -1,0 +1,142 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang in ['Hinglish', 'Hindi', 'Marathi', 'Tamil', 'English'];
+    }
+
+    function isValidErrorCategory(cat) {
+      return cat is string && cat in ['math_error', 'conceptual_error', 'spelling_error'];
+    }
+
+    function isValidVerificationMethod(method) {
+      return method is string && method in ['tap_chip', 'custom_edit', 'voice_confirm'];
+    }
+
+    function isValidScan(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 50 &&
+             isValidLanguage(data.language) &&
+             data.overallSummary is string && data.overallSummary.size() <= 1500 &&
+             data.redCount is int && data.redCount >= 0 && data.redCount <= 500 &&
+             data.yellowCount is int && data.yellowCount >= 0 && data.yellowCount <= 500 &&
+             data.greenCount is int && data.greenCount >= 0 && data.greenCount <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidErrorEvent(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             isValidId(data.scanId) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 50 &&
+             isValidErrorCategory(data.category) &&
+             data.rawText is string && data.rawText.size() >= 1 && data.rawText.size() <= 300 &&
+             data.vernacularFeedback is string && data.vernacularFeedback.size() >= 1 && data.vernacularFeedback.size() <= 1000 &&
+             isValidLanguage(data.language) &&
+             data.resolved is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFlywheelSample(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 50 &&
+             data.originalOcrText is string && data.originalOcrText.size() >= 1 && data.originalOcrText.size() <= 300 &&
+             data.confirmedLabel is string && data.confirmedLabel.size() >= 1 && data.confirmedLabel.size() <= 300 &&
+             isValidLanguage(data.language) &&
+             isValidVerificationMethod(data.verificationMethod) &&
+             data.confidenceBefore is number && data.confidenceBefore >= 0 && data.confidenceBefore <= 1 &&
+             (!('cropBase64' in data) || (data.cropBase64 is string && data.cropBase64.size() <= 65000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/scans/{scanId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(scanId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       incoming().keys().hasAll(['userId', 'studentName', 'subject', 'language', 'overallSummary', 'redCount', 'yellowCount', 'greenCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'studentName', 'subject', 'language', 'overallSummary', 'redCount', 'yellowCount', 'greenCount', 'createdAt', 'updatedAt']) &&
+                       isValidScan(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       isValidScan(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['redCount', 'yellowCount', 'greenCount', 'overallSummary', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(scanId);
+    }
+
+    match /users/{userId}/error_events/{eventId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(eventId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(eventId) &&
+                       incoming().keys().hasAll(['userId', 'scanId', 'studentName', 'subject', 'category', 'rawText', 'vernacularFeedback', 'language', 'resolved', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'scanId', 'studentName', 'subject', 'category', 'rawText', 'vernacularFeedback', 'language', 'resolved', 'createdAt', 'updatedAt']) &&
+                       isValidErrorEvent(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(eventId) &&
+                       isValidErrorEvent(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().scanId == existing().scanId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['resolved', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(eventId);
+    }
+
+    match /users/{userId}/flywheel_samples/{sampleId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(sampleId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(sampleId) &&
+                       incoming().keys().hasAll(['userId', 'studentName', 'subject', 'originalOcrText', 'confirmedLabel', 'language', 'verificationMethod', 'confidenceBefore', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'studentName', 'subject', 'originalOcrText', 'confirmedLabel', 'language', 'verificationMethod', 'confidenceBefore', 'cropBase64', 'createdAt']) &&
+                       isValidFlywheelSample(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(sampleId) &&
+                       isValidFlywheelSample(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['confirmedLabel', 'verificationMethod']);
+
+      allow delete: if isOwner(userId) && isValidId(sampleId);
+    }
+  }
+}

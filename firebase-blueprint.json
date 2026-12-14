@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "NotebookScan": {
+      "title": "NotebookScan",
+      "description": "A processed handwritten notebook page analysis session for a student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Name of the student whose notebook was scanned"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject tag (e.g., Mathematics, Science, Physics, Hindi)"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["Hinglish", "Hindi", "Marathi", "Tamil", "English"],
+          "description": "Selected vernacular feedback language"
+        },
+        "overallSummary": {
+          "type": "string",
+          "description": "Conversational vernacular summary of the notebook page"
+        },
+        "redCount": {
+          "type": "integer",
+          "description": "Count of Red mistake boxes detected"
+        },
+        "yellowCount": {
+          "type": "integer",
+          "description": "Count of Yellow OCR ambiguity boxes detected"
+        },
+        "greenCount": {
+          "type": "integer",
+          "description": "Count of Green verified/correct boxes"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when scan was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when scan was last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "studentName",
+        "subject",
+        "language",
+        "overallSummary",
+        "redCount",
+        "yellowCount",
+        "greenCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ErrorEvent": {
+      "title": "ErrorEvent",
+      "description": "A Red mistake box event aggregated across students in the Teacher Analytics dashboard.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "scanId": {
+          "type": "string",
+          "description": "Parent NotebookScan document ID"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Name of the student who made the mistake"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject area for analytics grouping"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["math_error", "conceptual_error", "spelling_error"],
+          "description": "Deterministic error category"
+        },
+        "rawText": {
+          "type": "string",
+          "description": "Extracted handwritten text containing the error"
+        },
+        "vernacularFeedback": {
+          "type": "string",
+          "description": "Conversational vernacular explanation for the student"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["Hinglish", "Hindi", "Marathi", "Tamil", "English"],
+          "description": "Feedback language"
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "Whether the teacher or student marked this mistake as reviewed"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when error was recorded"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when error was last updated"
+        }
+      },
+      "required": [
+        "userId",
+        "scanId",
+        "studentName",
+        "subject",
+        "category",
+        "rawText",
+        "vernacularFeedback",
+        "language",
+        "resolved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FlywheelSample": {
+      "title": "FlywheelSample",
+      "description": "A human-in-the-loop verified handwriting micro-crop persisted to the Data Flywheel.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Name of the student whose handwriting crop was verified"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject context for the handwriting sample"
+        },
+        "originalOcrText": {
+          "type": "string",
+          "description": "Initial low-confidence OCR hypothesis"
+        },
+        "confirmedLabel": {
+          "type": "string",
+          "description": "Human-verified ground-truth label"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["Hinglish", "Hindi", "Marathi", "Tamil", "English"],
+          "description": "Language of the verified text"
+        },
+        "verificationMethod": {
+          "type": "string",
+          "enum": ["tap_chip", "custom_edit", "voice_confirm"],
+          "description": "How the micro-crop was confirmed"
+        },
+        "confidenceBefore": {
+          "type": "number",
+          "description": "Model confidence prior to verification (0.0 to 1.0)"
+        },
+        "cropBase64": {
+          "type": "string",
+          "description": "Optional compact Base64 JPEG thumbnail of the cropped word"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when verified"
+        }
+      },
+      "required": [
+        "userId",
+        "studentName",
+        "subject",
+        "originalOcrText",
+        "confirmedLabel",
+        "language",
+        "verificationMethod",
+        "confidenceBefore",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/scans/{scanId}": {
+      "schema": {
+        "$ref": "#/entities/NotebookScan"
+      },
+      "description": "Per-user scanned notebook sessions across students"
+    },
+    "/users/{userId}/error_events/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/ErrorEvent"
+      },
+      "description": "Per-user aggregated Red mistake events across students for Teacher Analytics"
+    },
+    "/users/{userId}/flywheel_samples/{sampleId}": {
+      "schema": {
+        "$ref": "#/entities/FlywheelSample"
+      },
+      "description": "Per-user Data Flywheel verified handwriting micro-crops"
+    }
+  }
+}
